@@ -72,7 +72,7 @@ manifest = Path("android/app/src/main/AndroidManifest.xml")
 manifest_text = manifest.read_text(encoding="utf-8")
 query = chr(60) + 'queries' + chr(62) + chr(60) + 'package android:name="ar.gob.buenosaires.comuna4.presupuestos" /' + chr(62) + chr(60) + '/queries' + chr(62)
 if query not in manifest_text:
-    manifest_text = manifest_text.replace("<application", query + "\\n    <application", 1)
+    manifest_text = manifest_text.replace("<application", query + chr(10) + "    <application", 1)
     manifest.write_text(manifest_text, encoding="utf-8")
 
 # Ajustes de navegación de la aplicación contenedora (sin alterar la lógica del relevamiento).

@@ -6,7 +6,7 @@ if len(main_files) != 1:
     raise SystemExit(f"Se esperaba un MainActivity.java y se encontraron {len(main_files)}")
 
 main = main_files[0]
-for plugin_name in ("DownloadsPlugin", "PhotoPickerPlugin", "OpenAppPlugin"):
+for plugin_name in ("DownloadsPlugin", "PhotoPickerPlugin"):
     source = Path("native") / f"{plugin_name}.java"
     target = main.parent / f"{plugin_name}.java"
     plugin_text = source.read_text(encoding="utf-8")
@@ -35,7 +35,6 @@ if "registerPlugin(DownloadsPlugin.class)" not in text:
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(DownloadsPlugin.class);
         registerPlugin(PhotoPickerPlugin.class);
-        registerPlugin(OpenAppPlugin.class);
         super.onCreate(savedInstanceState);
     }
 """
@@ -67,14 +66,6 @@ if "c4hardwareback" not in text:
     text = text[:closing] + back_handler + text[closing:]
 
 main.write_text(text, encoding="utf-8")
-# Permite consultar si Control Presupuestario está instalada en Android 11+.
-manifest = Path("android/app/src/main/AndroidManifest.xml")
-manifest_text = manifest.read_text(encoding="utf-8")
-query = chr(60) + 'queries' + chr(62) + chr(60) + 'package android:name="ar.gob.buenosaires.comuna4.presupuestos" /' + chr(62) + chr(60) + '/queries' + chr(62)
-if query not in manifest_text:
-    manifest_text = manifest_text.replace("<application", query + chr(10) + "    <application", 1)
-    manifest.write_text(manifest_text, encoding="utf-8")
-
 # Ajustes de navegación de la aplicación contenedora (sin alterar la lógica del relevamiento).
 html_file = Path("web/index.html")
 html_text = html_file.read_text(encoding="utf-8")

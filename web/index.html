@@ -35,7 +35,8 @@ button.secondary{background:#e8efea;color:#244c39}
 .status{font-size:12px;color:#526258;margin-top:8px}
 .about-card{text-align:center;padding:12px 15px;margin-top:12px}.about-card h2{margin-bottom:8px}.about-copyright{font-size:12px;font-weight:650;color:#526258;margin:4px 0}.about-author{font-size:14px;font-weight:750;color:var(--green);margin:5px 0 2px}
 @media(max-width:540px){.grid,.checks{grid-template-columns:1fr}.initial-fields{grid-template-columns:1fr 1fr}.initial-fields .field:first-child{grid-column:1/-1}.photo-list{grid-template-columns:1fr}}
-</style>
+
+#budgetApp[hidden]{display:none!important}#budgetApp{position:fixed;inset:0;z-index:9999;background:#f3f5f8;display:flex;flex-direction:column}#budgetAppBar{height:54px;flex:0 0 54px;background:#123d32;color:#fff;display:flex;align-items:center;gap:12px;padding:0 12px;font:700 14px system-ui}#budgetAppBar button{border:1px solid #ffffff88;background:#ffffff18;color:#fff;border-radius:8px;padding:8px 12px;font-weight:800}#budgetFrame{border:0;width:100%;height:calc(100% - 54px);flex:1;background:#f3f5f8}</style>
 </head>
 <body>
 <div id="adminHome">
@@ -48,6 +49,7 @@ button.secondary{background:#e8efea;color:#244c39}
     <button class="admin-tile" data-screen="suaci"><span class="admin-symbol">📋</span><strong>RECLAMOS SUACI SLA</strong><small>Reclamos y mapa</small></button>
     <button class="admin-tile" data-screen="extracciones"><span class="admin-symbol">🪵</span><strong>EXTRACCIONES</strong><small>Seguimiento y libro de actas</small></button>
     <button class="admin-tile" data-screen="puntuales"><span class="admin-symbol">📍</span><strong>PUNTUALES</strong><small>Reclamos y mapa</small></button>
+    <button class="admin-tile admin-primary" data-action="presupuestos"><span class="admin-symbol">💰</span><strong>CONTROL PRESUPUESTARIO</strong><small>Presupuesto, partidas y ejecución</small></button>
     <button class="admin-tile" data-url="https://docs.google.com/spreadsheets/d/15swIbdPVp2Qw8g-lFR4XiCAt5pgSClcw/edit?gid=270030631#gid=270030631"><span class="admin-symbol">🗓️</span><strong>AGENDA</strong><small>Agenda Ecología</small></button>
     <button class="admin-tile" data-url="https://indicadores-gcba.web.app/dashboard.html"><span class="admin-symbol">📊</span><strong>TABLERO SLA</strong><small>Indicadores de gestión</small></button>
     <button class="admin-tile" data-url="https://docs.google.com/spreadsheets/d/1DxbjbjFwOvhhBYI6i7_CjlrepAOxU7cSvr2BCMn_s_w/edit?gid=0#gid=0"><span class="admin-symbol">🗂️</span><strong>BASE GENERAL</strong><small>Base de reclamos Comuna 4</small></button>
@@ -620,16 +622,19 @@ $("reset").onclick=()=>{if(!confirm("¿Borrar los datos del relevamiento actual?
 @media(max-width:380px){.admin-hero{padding:16px;gap:12px}.admin-mark{width:54px;height:54px}.admin-tile{padding:13px;min-height:116px}.admin-tile strong{font-size:12px}}
 </style>
 
+<div id="budgetApp" hidden><div id="budgetAppBar"><button id="closeBudget" type="button">← VOLVER</button><span>CONTROL PRESUPUESTARIO · COMUNA 4</span></div><iframe id="budgetFrame" title="Control Presupuestario Comuna 4" src="presupuestos/index.html"></iframe></div>
 <script id="admin-shell-script">
 (function(){
- const home=document.getElementById('adminHome'), sub=document.getElementById('adminSubmenu'), legacy=document.getElementById('legacyApp');
+ const home=document.getElementById('adminHome'), sub=document.getElementById('adminSubmenu'), legacy=document.getElementById('legacyApp'), budgetApp=document.getElementById('budgetApp');
  const titles={"suaci":{"title":"RECLAMOS SUACI SLA","items":[["RECLAMOS SUACI SLA FINAL","Planilla de seguimiento","https://docs.google.com/spreadsheets/d/1l_58opct0coaz2suIsez7UDtB5Wa1RiF/edit?gid=1419998981#gid=1419998981"],["RECLAMOS DE ARBOLADO SLA – COMUNA 4","Mapa de reclamos","https://www.google.com/maps/d/u/0/edit?mid=1wLoSNw2BNXMS1v6toUvLYRZ1ZFeFEoc&ll=-34.6346660181939%2C-58.40805320308325&z=15"]]},"extracciones":{"title":"EXTRACCIONES","items":[["EXTRACCIONES SLA","Planilla de seguimiento","https://docs.google.com/spreadsheets/d/1qXcMluBqKpDHCEdtOF73pQA1oYPTR9q3hyvo7usxndM/edit?gid=0#gid=0"],["LIBRO DE ACTAS – EXTRACCIONES","Registro de actas","https://docs.google.com/spreadsheets/d/1QfUU7ybYMtGfczeKFf40-Aw_Lx-g-8Y3/edit?gid=2062942676#gid=2062942676"]]},"puntuales":{"title":"PUNTUALES","items":[["RECLAMOS PUNTUALES","Planilla de reclamos","https://docs.google.com/spreadsheets/d/1250kU7H2mcBl7bAFA5tGrV905PUCVzf5/edit?gid=1275100084#gid=1275100084"],["EN STOCK PUNTUALES (NUEVO)","Mapa de reclamos puntuales","https://www.google.com/maps/d/u/0/edit?mid=1vtdPisM-CH0pnea9dyMV8RGh6DzAM8A&ll=-34.640233896365565%2C-58.43152143771538&z=18"]]}};
  function openExternal(url){const w=window.open(url,'_blank','noopener');if(!w){window.location.href=url;}}
- function showHome(){legacy.hidden=true;sub.hidden=true;home.hidden=false;window.scrollTo(0,0);}
+ function showHome(){legacy.hidden=true;sub.hidden=true;budgetApp.hidden=true;home.hidden=false;window.scrollTo(0,0);}
+ function showBudget(){home.hidden=true;sub.hidden=true;legacy.hidden=true;budgetApp.hidden=false;window.scrollTo(0,0);}
  function showRelevamiento(){home.hidden=true;sub.hidden=true;legacy.hidden=false;window.scrollTo(0,0);}
  function showSub(key){const data=titles[key];if(!data)return;home.hidden=true;legacy.hidden=true;sub.hidden=false;document.getElementById('adminSubTitle').textContent=data.title;document.getElementById('adminSubLinks').innerHTML=data.items.map(item=>'<a class="admin-link" href="'+item[2]+'" target="_blank" rel="noopener"><strong>'+item[0]+'</strong><small>'+item[1]+'</small></a>').join('');window.scrollTo(0,0);}
- home.addEventListener('click',e=>{const b=e.target.closest('[data-screen],[data-url],[data-action]');if(!b)return;if(b.dataset.screen==='relevamiento')showRelevamiento();else if(b.dataset.screen)showSub(b.dataset.screen);else if(b.dataset.url)openExternal(b.dataset.url);});
+ home.addEventListener('click',e=>{const b=e.target.closest('[data-screen],[data-url],[data-action]');if(!b)return;if(b.dataset.screen==='relevamiento')showRelevamiento();else if(b.dataset.screen)showSub(b.dataset.screen);else if(b.dataset.action==='presupuestos')showBudget();else if(b.dataset.url)openExternal(b.dataset.url);});
  document.getElementById('adminBack').addEventListener('click',showHome);
+ document.getElementById('closeBudget').addEventListener('click',showHome);
  document.getElementById('backToAdminMenu').addEventListener('click',showHome);
  showHome();
 })();

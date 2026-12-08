@@ -628,7 +628,7 @@ $("reset").onclick=()=>{if(!confirm("¿Borrar los datos del relevamiento actual?
  function showHome(){legacy.hidden=true;sub.hidden=true;home.hidden=false;window.scrollTo(0,0);}
  function showRelevamiento(){home.hidden=true;sub.hidden=true;legacy.hidden=false;window.scrollTo(0,0);}
  function showSub(key){const data=titles[key];if(!data)return;home.hidden=true;legacy.hidden=true;sub.hidden=false;document.getElementById('adminSubTitle').textContent=data.title;document.getElementById('adminSubLinks').innerHTML=data.items.map(item=>'<a class="admin-link" href="'+item[2]+'" target="_blank" rel="noopener"><strong>'+item[0]+'</strong><small>'+item[1]+'</small></a>').join('');window.scrollTo(0,0);}
- home.addEventListener('click',e=>{const b=e.target.closest('[data-screen],[data-url]');if(!b)return;if(b.dataset.screen==='relevamiento')showRelevamiento();else if(b.dataset.screen)showSub(b.dataset.screen);else if(b.dataset.url)openExternal(b.dataset.url);});
+ home.addEventListener('click',e=>{const b=e.target.closest('[data-screen],[data-url],[data-action]');if(!b)return;if(b.dataset.screen==='relevamiento')showRelevamiento();else if(b.dataset.screen)showSub(b.dataset.screen);else if(b.dataset.url)openExternal(b.dataset.url);});
  document.getElementById('adminBack').addEventListener('click',showHome);
  document.getElementById('backToAdminMenu').addEventListener('click',showHome);
  showHome();

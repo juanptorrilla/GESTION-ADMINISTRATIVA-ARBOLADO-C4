@@ -143,6 +143,30 @@ function sanitizeTools_(tools) {
   });
 }
 
+/** CONFIGURACIÓN INICIAL:
+ * 1) Elegí una contraseña única de al menos 14 caracteres.
+ * 2) Reemplazá SOLO el texto de ejemplo por esa contraseña.
+ * 3) Ejecutá esta función una vez desde el editor de Apps Script.
+ * 4) Volvé a reemplazar el texto por el ejemplo y guardá el proyecto.
+ * No compartas el proyecto con usuarios que no deban administrar herramientas.
+ */
+function configurarClaveInicial() {
+  const initialPassword = 'REEMPLAZAR_POR_TU_CLAVE_UNICA_DE_14_CARACTERES_O_MAS';
+  if (initialPassword.indexOf('REEMPLAZAR_') === 0 || initialPassword.length < 14) {
+    throw new Error('Configurá una contraseña única de al menos 14 caracteres antes de ejecutar.');
+  }
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty('ADMIN_PASSWORD_HASH')) {
+    throw new Error('Ya existe una contraseña. Usá el cambio de contraseña desde el administrador.');
+  }
+  const salt = Utilities.getUuid() + Utilities.getUuid();
+  props.setProperties({
+    ADMIN_PASSWORD_SALT: salt,
+    ADMIN_PASSWORD_HASH: hashPassword_(initialPassword, salt)
+  }, false);
+  return 'Contraseña inicial guardada de forma hash.';
+}
+
 /** Ejecutar manualmente desde el editor solo para comprobar la configuración. */
 function verificarConfiguracionAdministrador() {
   const p = PropertiesService.getScriptProperties();

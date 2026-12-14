@@ -45,14 +45,14 @@ button.secondary{background:#e8efea;color:#244c39}
     <div><div class="admin-kicker">COMUNA 4 · ARBOLADO URBANO</div><h1>GESTIÓN ADMINISTRATIVA</h1><p>Herramientas de trabajo y seguimiento</p></div>
   </div>
   <div class="admin-grid">
-    <button class="admin-tile admin-primary" data-screen="relevamiento"><span class="admin-symbol">🌳</span><strong>RELEVAMIENTO</strong><small>Inspecciones y actas</small></button>
-    <button class="admin-tile" data-screen="suaci"><span class="admin-symbol">📋</span><strong>RECLAMOS SUACI SLA</strong><small>Reclamos y mapa</small></button>
-    <button class="admin-tile" data-screen="extracciones"><span class="admin-symbol">🪵</span><strong>EXTRACCIONES</strong><small>Seguimiento y libro de actas</small></button>
-    <button class="admin-tile" data-screen="puntuales"><span class="admin-symbol">📍</span><strong>PUNTUALES</strong><small>Reclamos y mapa</small></button>
-    <button class="admin-tile admin-primary" data-action="presupuestos"><span class="admin-symbol">💰</span><strong>CONTROL PRESUPUESTARIO</strong><small>Presupuesto, partidas y ejecución</small></button>
-    <button class="admin-tile" data-url="https://docs.google.com/spreadsheets/d/15swIbdPVp2Qw8g-lFR4XiCAt5pgSClcw/edit?gid=270030631#gid=270030631"><span class="admin-symbol">🗓️</span><strong>AGENDA</strong><small>Agenda Ecología</small></button>
-    <button class="admin-tile" data-url="https://indicadores-gcba.web.app/dashboard.html"><span class="admin-symbol">📊</span><strong>TABLERO SLA</strong><small>Indicadores de gestión</small></button>
-    <button class="admin-tile" data-url="https://docs.google.com/spreadsheets/d/1DxbjbjFwOvhhBYI6i7_CjlrepAOxU7cSvr2BCMn_s_w/edit?gid=0#gid=0"><span class="admin-symbol">🗂️</span><strong>BASE GENERAL</strong><small>Base de reclamos Comuna 4</small></button>
+    <button class="admin-tile admin-primary" data-menu-id="relevamiento" data-screen="relevamiento"><span class="admin-symbol">🌳</span><strong>RELEVAMIENTO</strong><small>Inspecciones y actas</small></button>
+    <button class="admin-tile" data-menu-id="suaci" data-screen="suaci"><span class="admin-symbol">📋</span><strong>RECLAMOS SUACI SLA</strong><small>Reclamos y mapa</small></button>
+    <button class="admin-tile" data-menu-id="extracciones" data-screen="extracciones"><span class="admin-symbol">🪵</span><strong>EXTRACCIONES</strong><small>Seguimiento y libro de actas</small></button>
+    <button class="admin-tile" data-menu-id="puntuales" data-screen="puntuales"><span class="admin-symbol">📍</span><strong>PUNTUALES</strong><small>Reclamos y mapa</small></button>
+    <button class="admin-tile admin-primary" data-menu-id="presupuestos" data-action="presupuestos"><span class="admin-symbol">💰</span><strong>CONTROL PRESUPUESTARIO</strong><small>Presupuesto, partidas y ejecución</small></button>
+    <button class="admin-tile" data-menu-id="agenda" data-url="https://docs.google.com/spreadsheets/d/15swIbdPVp2Qw8g-lFR4XiCAt5pgSClcw/edit?gid=270030631#gid=270030631"><span class="admin-symbol">🗓️</span><strong>AGENDA</strong><small>Agenda Ecología</small></button>
+    <button class="admin-tile" data-menu-id="tablero" data-url="https://indicadores-gcba.web.app/dashboard.html"><span class="admin-symbol">📊</span><strong>TABLERO SLA</strong><small>Indicadores de gestión</small></button>
+    <button class="admin-tile" data-menu-id="base-general" data-url="https://docs.google.com/spreadsheets/d/1DxbjbjFwOvhhBYI6i7_CjlrepAOxU7cSvr2BCMn_s_w/edit?gid=0#gid=0"><span class="admin-symbol">🗂️</span><strong>BASE GENERAL</strong><small>Base de reclamos Comuna 4</small></button>
   </div>
   <h2 class="admin-online-title">HERRAMIENTAS EN LÍNEA</h2>
   <button class="admin-tile" type="button" data-url="https://script.google.com/macros/s/AKfycbz81VpL6OObKXzvZMQEi8ETMVzwpr7LPb6MDt1Ni55Uz2jJ871s9h-Urp_2cgoQZ_MaXw/exec"><span class="admin-symbol">⚙️</span><strong>ADMINISTRAR HERRAMIENTAS</strong><small>Agregar, editar o quitar herramientas en línea</small></button>
@@ -636,6 +636,8 @@ $("reset").onclick=()=>{if(!confirm("¿Borrar los datos del relevamiento actual?
 (function(){
  const home=document.getElementById('adminHome'), sub=document.getElementById('adminSubmenu'), legacy=document.getElementById('legacyApp'), budgetApp=document.getElementById('budgetApp');
  const remoteTools=document.getElementById('remoteTools');
+ let hiddenBuiltinIds=new Set();
+ function applyBuiltinVisibility(ids){hiddenBuiltinIds=new Set(Array.isArray(ids)?ids:[]);document.querySelectorAll('[data-menu-id]').forEach(el=>{el.hidden=hiddenBuiltinIds.has(el.dataset.menuId);});}
  function loadToolsJsonp(){
    return new Promise((resolve,reject)=>{
      const callbackName='__c4ToolsCallback_'+Date.now();
@@ -643,7 +645,7 @@ $("reset").onclick=()=>{if(!confirm("¿Borrar los datos del relevamiento actual?
      let finished=false;
      const cleanup=()=>{if(script.parentNode)script.parentNode.removeChild(script);try{delete window[callbackName];}catch(_){window[callbackName]=undefined;}};
      const timer=setTimeout(()=>{if(finished)return;finished=true;cleanup();reject(new Error('Tiempo de espera agotado al consultar las herramientas.'));},15000);
-     window[callbackName]=(data)=>{if(finished)return;finished=true;clearTimeout(timer);cleanup();if(data&&Array.isArray(data.tools))resolve(data.tools);else reject(new Error('La respuesta del administrador no tiene un listado válido.'));};
+     window[callbackName]=(data)=>{if(finished)return;finished=true;clearTimeout(timer);cleanup();if(data&&Array.isArray(data.tools))resolve(data);else reject(new Error('La respuesta del administrador no tiene un listado válido.'));};
      script.onerror=()=>{if(finished)return;finished=true;clearTimeout(timer);cleanup();reject(new Error('No se pudo conectar con el administrador de herramientas.'));};
      script.src='https://script.google.com/macros/s/AKfycbz81VpL6OObKXzvZMQEi8ETMVzwpr7LPb6MDt1Ni55Uz2jJ871s9h-Urp_2cgoQZ_MaXw/exec?data=tools&callback='+encodeURIComponent(callbackName)+'&t='+Date.now();
      document.head.appendChild(script);
@@ -652,15 +654,16 @@ $("reset").onclick=()=>{if(!confirm("¿Borrar los datos del relevamiento actual?
  async function loadRemoteTools(){
    if(!remoteTools)return;
    try{
-     let tools=[];
-     try{tools=await loadToolsJsonp();}
+     let tools=[], hidden=[];
+     try{const central=await loadToolsJsonp();tools=central.tools;hidden=central.hiddenBuiltins||[];}
      catch(primaryError){
        console.warn('No se pudo consultar el administrador central; se intentará la lista de respaldo.',primaryError);
        const response=await fetch('https://raw.githubusercontent.com/juanptorrilla/GESTION-ADMINISTRATIVA-ARBOLADO-C4/main/web/remote-tools.json?update='+Date.now(),{cache:'no-store'});
        if(!response.ok)throw new Error('No se pudo consultar la lista de respaldo.');
        const config=await response.json();
-       tools=Array.isArray(config.tools)?config.tools:[];
+       tools=Array.isArray(config.tools)?config.tools:[];hidden=[];
      }
+     applyBuiltinVisibility(hidden);
      remoteTools.replaceChildren();
      tools.forEach(tool=>{
        if(!tool||!tool.title||!tool.url)return;
@@ -674,12 +677,12 @@ $("reset").onclick=()=>{if(!confirm("¿Borrar los datos del relevamiento actual?
    }catch(error){console.warn('No se pudo actualizar el menú de herramientas en línea:',error);}
  }
  loadRemoteTools();
- const titles={"suaci":{"title":"RECLAMOS SUACI SLA","items":[["RECLAMOS SUACI SLA FINAL","Planilla de seguimiento","https://docs.google.com/spreadsheets/d/1l_58opct0coaz2suIsez7UDtB5Wa1RiF/edit?gid=1419998981#gid=1419998981"],["RECLAMOS DE ARBOLADO SLA – COMUNA 4","Mapa de reclamos","https://www.google.com/maps/d/u/0/edit?mid=1wLoSNw2BNXMS1v6toUvLYRZ1ZFeFEoc&ll=-34.6346660181939%2C-58.40805320308325&z=15"]]},"extracciones":{"title":"EXTRACCIONES","items":[["EXTRACCIONES SLA","Planilla de seguimiento","https://docs.google.com/spreadsheets/d/1qXcMluBqKpDHCEdtOF73pQA1oYPTR9q3hyvo7usxndM/edit?gid=0#gid=0"],["LIBRO DE ACTAS – EXTRACCIONES","Registro de actas","https://docs.google.com/spreadsheets/d/1QfUU7ybYMtGfczeKFf40-Aw_Lx-g-8Y3/edit?gid=2062942676#gid=2062942676"]]},"puntuales":{"title":"PUNTUALES","items":[["RECLAMOS PUNTUALES","Planilla de reclamos","https://docs.google.com/spreadsheets/d/1250kU7H2mcBl7bAFA5tGrV905PUCVzf5/edit?gid=1275100084#gid=1275100084"],["EN STOCK PUNTUALES (NUEVO)","Mapa de reclamos puntuales","https://www.google.com/maps/d/u/0/edit?mid=1vtdPisM-CH0pnea9dyMV8RGh6DzAM8A&ll=-34.640233896365565%2C-58.43152143771538&z=18"]]}};
+ const titles={"suaci":{"title":"RECLAMOS SUACI SLA","items":[["RECLAMOS SUACI SLA FINAL","Planilla de seguimiento","https://docs.google.com/spreadsheets/d/1l_58opct0coaz2suIsez7UDtB5Wa1RiF/edit?gid=1419998981#gid=1419998981","suaci-sheet"],["RECLAMOS DE ARBOLADO SLA – COMUNA 4","Mapa de reclamos","https://www.google.com/maps/d/u/0/edit?mid=1wLoSNw2BNXMS1v6toUvLYRZ1ZFeFEoc&ll=-34.6346660181939%2C-58.40805320308325&z=15","suaci-map"]]},"extracciones":{"title":"EXTRACCIONES","items":[["EXTRACCIONES SLA","Planilla de seguimiento","https://docs.google.com/spreadsheets/d/1qXcMluBqKpDHCEdtOF73pQA1oYPTR9q3hyvo7usxndM/edit?gid=0#gid=0","extracciones-sheet"],["LIBRO DE ACTAS – EXTRACCIONES","Registro de actas","https://docs.google.com/spreadsheets/d/1QfUU7ybYMtGfczeKFf40-Aw_Lx-g-8Y3/edit?gid=2062942676#gid=2062942676","extracciones-book"]]},"puntuales":{"title":"PUNTUALES","items":[["RECLAMOS PUNTUALES","Planilla de reclamos","https://docs.google.com/spreadsheets/d/1250kU7H2mcBl7bAFA5tGrV905PUCVzf5/edit?gid=1275100084#gid=0","puntuales-sheet"],["EN STOCK PUNTUALES (NUEVO)","Mapa de reclamos puntuales","https://www.google.com/maps/d/u/0/edit?mid=1vtdPisM-CH0pnea9dyMV8RGh6DzAM8A&ll=-34.640233896365565%2C-58.43152143771538&z=18","puntuales-map"]]}};
  function openExternal(url){const w=window.open(url,'_blank','noopener');if(!w){window.location.href=url;}}
  function showHome(){legacy.hidden=true;sub.hidden=true;budgetApp.hidden=true;home.hidden=false;window.scrollTo(0,0);}
  function showBudget(){home.hidden=true;sub.hidden=true;legacy.hidden=true;budgetApp.hidden=false;window.scrollTo(0,0);}
  function showRelevamiento(){home.hidden=true;sub.hidden=true;legacy.hidden=false;window.scrollTo(0,0);}
- function showSub(key){const data=titles[key];if(!data)return;home.hidden=true;legacy.hidden=true;sub.hidden=false;document.getElementById('adminSubTitle').textContent=data.title;document.getElementById('adminSubLinks').innerHTML=data.items.map(item=>'<a class="admin-link" href="'+item[2]+'" target="_blank" rel="noopener"><strong>'+item[0]+'</strong><small>'+item[1]+'</small></a>').join('');window.scrollTo(0,0);}
+ function showSub(key){const data=titles[key];if(!data)return;home.hidden=true;legacy.hidden=true;sub.hidden=false;document.getElementById('adminSubTitle').textContent=data.title;document.getElementById('adminSubLinks').innerHTML=data.items.filter(item=>!hiddenBuiltinIds.has(item[3])).map(item=>'<a class="admin-link" href="'+item[2]+'" target="_blank" rel="noopener"><strong>'+item[0]+'</strong><small>'+item[1]+'</small></a>').join('')||'<p class="admin-foot">No hay opciones visibles en esta sección.</p>';window.scrollTo(0,0);}
  home.addEventListener('click',e=>{const b=e.target.closest('[data-screen],[data-url],[data-action]');if(!b)return;if(b.dataset.screen==='relevamiento')showRelevamiento();else if(b.dataset.screen)showSub(b.dataset.screen);else if(b.dataset.action==='presupuestos')showBudget();else if(b.dataset.url)openExternal(b.dataset.url);});
  document.getElementById('adminBack').addEventListener('click',showHome);
  document.getElementById('closeBudget').addEventListener('click',showHome);

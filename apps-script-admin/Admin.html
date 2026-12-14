@@ -8,19 +8,45 @@
 <main>
 <section id="login" class="card"><h2>Acceso de administrador</h2><label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password"><button onclick="login()">Ingresar</button><p id="loginStatus" class="status"></p></section>
 <section id="panel" hidden>
-<div class="card"><h2>Herramientas disponibles</h2><p class="muted">Los cambios se guardan en el servidor y se reflejan en el menú de la aplicación.</p><div id="tools"></div><button onclick="addTool()">＋ Agregar aplicación o botón</button><button class="alt" onclick="save()">Guardar cambios</button><button class="alt" onclick="changePassword()">Cambiar contraseña</button><button class="danger" onclick="logout()">Cerrar sesión</button><p id="status" class="status"></p></div>
+<div class="card"><h2>Herramientas disponibles</h2><p class="muted">Podés agregar o quitar herramientas en línea y también ocultar las opciones que ya vienen en la aplicación. Las opciones ocultas se pueden volver a activar.</p><div id="builtins"></div><h2 style="margin-top:18px">Herramientas agregadas</h2><div id="tools"></div><button onclick="addTool()">＋ Agregar aplicación o botón</button><button class="alt" onclick="save()">Guardar cambios</button><button class="alt" onclick="changePassword()">Cambiar contraseña</button><button class="danger" onclick="logout()">Cerrar sesión</button><p id="status" class="status"></p></div>
 </section></main>
 <script>
-let token='', tools=[];
+let token='', tools=[], hiddenBuiltins=[];
+const builtinOptions=[
+ ['relevamiento','RELEVAMIENTO'],
+ ['suaci','RECLAMOS SUACI SLA (menú completo)'],
+ ['suaci-sheet','↳ Planilla RECLAMOS SUACI SLA FINAL'],
+ ['suaci-map','↳ Mapa RECLAMOS DE ARBOLADO SLA'],
+ ['extracciones','EXTRACCIONES (menú completo)'],
+ ['extracciones-sheet','↳ Planilla EXTRACCIONES SLA'],
+ ['extracciones-book','↳ LIBRO DE ACTAS – EXTRACCIONES'],
+ ['puntuales','PUNTUALES (menú completo)'],
+ ['puntuales-sheet','↳ Planilla RECLAMOS PUNTUALES'],
+ ['puntuales-map','↳ Mapa EN STOCK PUNTUALES'],
+ ['presupuestos','CONTROL PRESUPUESTARIO'],
+ ['agenda','AGENDA'],
+ ['tablero','TABLERO SLA'],
+ ['base-general','BASE GENERAL']
+];
 function call(name,...args){return new Promise((resolve,reject)=>google.script.run.withSuccessHandler(resolve).withFailureHandler(e=>reject(new Error(e.message||String(e))))[name](...args));}
 async function login(){const s=document.getElementById('loginStatus');s.textContent='Verificando...';try{const r=await call('loginAdmin',document.getElementById('password').value);token=r.token;document.getElementById('login').hidden=true;document.getElementById('panel').hidden=false;await load();}catch(e){s.textContent=e.message;}}
-async function load(){try{const r=await call('listTools');tools=r.tools||[];render();document.getElementById('status').textContent='Configuración cargada.';}catch(e){document.getElementById('status').textContent=e.message;}}
+async function load(){try{const r=await call('listTools');tools=r.tools||[];hiddenBuiltins=r.hiddenBuiltins||[];renderBuiltins();render();document.getElementById('status').textContent='Configuración cargada.';}catch(e){document.getElementById('status').textContent=e.message;}}
+function renderBuiltins(){
+ const root=document.getElementById('builtins');root.replaceChildren();
+ builtinOptions.forEach(([id,label])=>{
+  const row=document.createElement('label');row.style.cssText='display:flex;align-items:center;gap:9px;padding:8px 4px;border-bottom:1px solid #edf1ee;font-weight:500';
+  const cb=document.createElement('input');cb.type='checkbox';cb.checked=!hiddenBuiltins.includes(id);cb.dataset.builtin=id;cb.style.cssText='width:18px;height:18px;flex:none';
+  cb.addEventListener('change',()=>{if(cb.checked)hiddenBuiltins=hiddenBuiltins.filter(x=>x!==id);else if(!hiddenBuiltins.includes(id))hiddenBuiltins.push(id);});
+  const span=document.createElement('span');span.textContent=label+(id.endsWith('sheet')||id.endsWith('map')||id.endsWith('book')?'':'');
+  row.append(cb,span);root.appendChild(row);
+ });
+}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function render(){const root=document.getElementById('tools');root.replaceChildren();tools.forEach((t,i)=>{const d=document.createElement('div');d.className='tool';d.innerHTML='<div class="row"><div><label>Icono</label><input data-i="'+i+'" data-k="icon" value="'+esc(t.icon)+'" maxlength="8"></div><div><label>Nombre</label><input data-i="'+i+'" data-k="title" value="'+esc(t.title)+'" maxlength="70"></div></div><label>Descripción</label><input data-i="'+i+'" data-k="description" value="'+esc(t.description)+'" maxlength="140"><label>Dirección HTTPS</label><input data-i="'+i+'" data-k="url" value="'+esc(t.url)+'" type="url"><button class="danger" onclick="removeTool('+i+')">Quitar</button>';root.appendChild(d);});}
 function sync(){document.querySelectorAll('#tools input[data-i]').forEach(el=>tools[Number(el.dataset.i)][el.dataset.k]=el.value.trim());}
 function addTool(){sync();tools.push({title:'Nueva herramienta',description:'Descripción',icon:'🔗',url:'https://'});render();}
 function removeTool(i){sync();if(confirm('¿Quitar esta herramienta del menú?')){tools.splice(i,1);render();}}
-async function save(){sync();const s=document.getElementById('status');s.textContent='Guardando...';try{const r=await call('saveTools',token,tools);tools=r.tools;render();s.textContent='Cambios guardados correctamente.';}catch(e){s.textContent=e.message;}}
+async function save(){sync();const s=document.getElementById('status');s.textContent='Guardando...';try{const r=await call('saveTools',token,tools,hiddenBuiltins);tools=r.tools;hiddenBuiltins=r.hiddenBuiltins||hiddenBuiltins;renderBuiltins();render();s.textContent='Cambios guardados correctamente.';}catch(e){s.textContent=e.message;}}
 async function changePassword(){const old=prompt('Contraseña actual');if(old===null)return;const next=prompt('Nueva contraseña (mínimo 14 caracteres)');if(next===null)return;try{await call('changeAdminPassword',token,old,next);token='';document.getElementById('panel').hidden=true;document.getElementById('login').hidden=false;document.getElementById('status').textContent='Contraseña actualizada. Ingresá nuevamente.';}catch(e){document.getElementById('status').textContent=e.message;}}
-async function logout(){try{await call('logoutAdmin',token);}catch(e){}token='';tools=[];document.getElementById('panel').hidden=true;document.getElementById('login').hidden=false;document.getElementById('password').value='';}
+async function logout(){try{await call('logoutAdmin',token);}catch(e){}token='';tools=[];hiddenBuiltins=[];document.getElementById('panel').hidden=true;document.getElementById('login').hidden=false;document.getElementById('password').value='';}
 </script></body></html>

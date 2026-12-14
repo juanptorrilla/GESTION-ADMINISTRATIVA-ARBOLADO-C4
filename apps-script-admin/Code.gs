@@ -26,10 +26,10 @@ function include(filename) {
 
 function getPublicTools_() {
   const raw = PropertiesService.getScriptProperties().getProperty(ADMIN_CONFIG_KEY);
-  if (!raw) return { tools: [], updatedAt: null };
+  if (!raw) return { tools: [], hiddenBuiltins: [], updatedAt: null };
   try {
     const obj = JSON.parse(raw);
-    return { tools: sanitizeTools_(obj.tools || []), updatedAt: obj.updatedAt || null };
+    return { tools: sanitizeTools_(obj.tools || []), hiddenBuiltins: sanitizeHiddenBuiltins_(obj.hiddenBuiltins || []), updatedAt: obj.updatedAt || null };
   } catch (err) {
     throw new Error('La configuración de herramientas está dañada. No se modificó.');
   }
@@ -67,14 +67,16 @@ function loginAdmin(password) {
   return { token: token, expiresIn: ADMIN_SESSION_SECONDS };
 }
 
-function saveTools(token, tools) {
+function saveTools(token, tools, hiddenBuiltins) {
   requireSession_(token);
   const clean = sanitizeTools_(tools);
+  const hidden = sanitizeHiddenBuiltins_(hiddenBuiltins || []);
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
     PropertiesService.getScriptProperties().setProperty(ADMIN_CONFIG_KEY, JSON.stringify({
       tools: clean,
+      hiddenBuiltins: hidden,
       updatedAt: new Date().toISOString()
     }));
   } finally {
@@ -128,6 +130,20 @@ function constantTimeEquals_(a, b) {
   const n = Math.max(a.length, b.length);
   for (let i = 0; i < n; i++) diff |= (a.charCodeAt(i % (a.length || 1)) || 0) ^ (b.charCodeAt(i % (b.length || 1)) || 0);
   return diff === 0;
+}
+
+const BUILTIN_MENU_IDS = [
+  'relevamiento','suaci','suaci-sheet','suaci-map',
+  'extracciones','extracciones-sheet','extracciones-book',
+  'puntuales','puntuales-sheet','puntuales-map',
+  'presupuestos','agenda','tablero','base-general'
+];
+
+function sanitizeHiddenBuiltins_(ids) {
+  if (!Array.isArray(ids)) throw new Error('La configuración de elementos ocultos no es válida.');
+  return ids.filter(function(id, index, all) {
+    return BUILTIN_MENU_IDS.indexOf(String(id)) !== -1 && all.indexOf(id) === index;
+  });
 }
 
 function sanitizeTools_(tools) {

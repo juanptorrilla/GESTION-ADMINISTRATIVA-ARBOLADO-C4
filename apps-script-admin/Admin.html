@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es"><head><base target="_top"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f3;color:#1d2922;font:15px system-ui,Arial}header{background:#245c43;color:white;padding:18px}main{max-width:760px;margin:18px auto;padding:0 12px}.card{background:white;border:1px solid #d9e2dc;border-radius:12px;padding:16px;margin-bottom:12px}h1{font-size:19px;margin:0}h2{font-size:16px;color:#245c43;margin:0 0 12px}label{display:block;font-weight:650;font-size:13px;margin:8px 0 4px}input{width:100%;padding:10px;border:1px solid #cbd6ce;border-radius:8px;font:inherit}button{border:0;border-radius:8px;background:#245c43;color:white;padding:10px 14px;font-weight:700;cursor:pointer;margin:6px 5px 0 0}button.alt{background:#e8efea;color:#244c39}button.danger{background:#9d3030}.tool{border:1px solid #d9e2dc;border-radius:10px;padding:12px;margin:10px 0}.row{display:grid;grid-template-columns:70px 1fr;gap:8px}.status{font-size:13px;color:#526258;white-space:pre-wrap}.muted{font-size:12px;color:#64736a}@media(max-width:520px){.row{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>Administrar herramientas</h1><div class="muted" style="color:#e5eee8">Gestión Administrativa · Comuna 4</div></header>
+<main>
+<section id="login" class="card"><h2>Acceso de administrador</h2><label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password"><button onclick="login()">Ingresar</button><p id="loginStatus" class="status"></p></section>
+<section id="panel" hidden>
+<div class="card"><h2>Herramientas disponibles</h2><p class="muted">Los cambios se guardan en el servidor y se reflejan en el menú de la aplicación.</p><div id="tools"></div><button onclick="addTool()">＋ Agregar aplicación o botón</button><button class="alt" onclick="save()">Guardar cambios</button><button class="alt" onclick="changePassword()">Cambiar contraseña</button><button class="danger" onclick="logout()">Cerrar sesión</button><p id="status" class="status"></p></div>
+</section></main>
+<script>
+let token='', tools=[];
+function call(name,...args){return new Promise((resolve,reject)=>google.script.run.withSuccessHandler(resolve).withFailureHandler(e=>reject(new Error(e.message||String(e))))[name](...args));}
+async function login(){const s=document.getElementById('loginStatus');s.textContent='Verificando...';try{const r=await call('loginAdmin',document.getElementById('password').value);token=r.token;document.getElementById('login').hidden=true;document.getElementById('panel').hidden=false;await load();}catch(e){s.textContent=e.message;}}
+async function load(){try{const r=await call('listTools');tools=r.tools||[];render();document.getElementById('status').textContent='Configuración cargada.';}catch(e){document.getElementById('status').textContent=e.message;}}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function render(){const root=document.getElementById('tools');root.replaceChildren();tools.forEach((t,i)=>{const d=document.createElement('div');d.className='tool';d.innerHTML='<div class="row"><div><label>Icono</label><input data-i="'+i+'" data-k="icon" value="'+esc(t.icon)+'" maxlength="8"></div><div><label>Nombre</label><input data-i="'+i+'" data-k="title" value="'+esc(t.title)+'" maxlength="70"></div></div><label>Descripción</label><input data-i="'+i+'" data-k="description" value="'+esc(t.description)+'" maxlength="140"><label>Dirección HTTPS</label><input data-i="'+i+'" data-k="url" value="'+esc(t.url)+'" type="url"><button class="danger" onclick="removeTool('+i+')">Quitar</button>';root.appendChild(d);});}
+function sync(){document.querySelectorAll('#tools input[data-i]').forEach(el=>tools[Number(el.dataset.i)][el.dataset.k]=el.value.trim());}
+function addTool(){sync();tools.push({title:'Nueva herramienta',description:'Descripción',icon:'🔗',url:'https://'});render();}
+function removeTool(i){sync();if(confirm('¿Quitar esta herramienta del menú?')){tools.splice(i,1);render();}}
+async function save(){sync();const s=document.getElementById('status');s.textContent='Guardando...';try{const r=await call('saveTools',token,tools);tools=r.tools;render();s.textContent='Cambios guardados correctamente.';}catch(e){s.textContent=e.message;}}
+async function changePassword(){const old=prompt('Contraseña actual');if(old===null)return;const next=prompt('Nueva contraseña (mínimo 14 caracteres)');if(next===null)return;try{await call('changeAdminPassword',token,old,next);token='';document.getElementById('panel').hidden=true;document.getElementById('login').hidden=false;document.getElementById('status').textContent='Contraseña actualizada. Ingresá nuevamente.';}catch(e){document.getElementById('status').textContent=e.message;}}
+async function logout(){try{await call('logoutAdmin',token);}catch(e){}token='';tools=[];document.getElementById('panel').hidden=true;document.getElementById('login').hidden=false;document.getElementById('password').value='';}
+</script></body></html>

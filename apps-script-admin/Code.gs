@@ -45,17 +45,23 @@ function loginAdmin(password) {
   const expected = props.getProperty('ADMIN_PASSWORD_HASH');
   if (!salt || !expected) throw new Error('El administrador todavía no fue configurado.');
   const cache = CacheService.getScriptCache();
-  const lockKey = 'ADMIN_FAIL_' + Utilities.base64EncodeWebSafe(
-    Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, (Session.getTemporaryActiveUserKey() || 'anonymous'))
-  ).slice(0, 20);
-  const failures = Number(cache.get(lockKey) || 0);
-  if (failures >= 6) throw new Error('Demasiados intentos. Esperá 15 minutos.');
+  // Apps Script ejecutado como propietario puede no exponer una identidad
+  // distinta para visitantes anónimos. En ese caso no se aplica un bloqueo
+  // global que permitiría que un tercero bloquee a todos los administradores.
+  const activeUserKey = Session.getTemporaryActiveUserKey();
+  const lockKey = activeUserKey
+    ? 'ADMIN_FAIL_' + Utilities.base64EncodeWebSafe(
+        Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, activeUserKey)
+      ).slice(0, 20)
+    : null;
+  const failures = lockKey ? Number(cache.get(lockKey) || 0) : 0;
+  if (lockKey && failures >= 6) throw new Error('Demasiados intentos. Esperá 15 minutos.');
   const actual = hashPassword_(String(password || ''), salt);
   if (!constantTimeEquals_(actual, expected)) {
-    cache.put(lockKey, String(failures + 1), 900);
+    if (lockKey) cache.put(lockKey, String(failures + 1), 900);
     throw new Error('Contraseña incorrecta.');
   }
-  cache.remove(lockKey);
+  if (lockKey) cache.remove(lockKey);
   const token = Utilities.getUuid() + Utilities.getUuid();
   cache.put(ADMIN_SESSION_PREFIX + token, '1', ADMIN_SESSION_SECONDS);
   return { token: token, expiresIn: ADMIN_SESSION_SECONDS };

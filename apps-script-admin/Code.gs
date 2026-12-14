@@ -46,7 +46,7 @@ function loginAdmin(password) {
   if (!salt || !expected) throw new Error('El administrador todavía no fue configurado.');
   const cache = CacheService.getScriptCache();
   const lockKey = 'ADMIN_FAIL_' + Utilities.base64EncodeWebSafe(
-    Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Session.getTemporaryActiveUserKey())
+    Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, (Session.getTemporaryActiveUserKey() || 'anonymous'))
   ).slice(0, 20);
   const failures = Number(cache.get(lockKey) || 0);
   if (failures >= 6) throw new Error('Demasiados intentos. Esperá 15 minutos.');

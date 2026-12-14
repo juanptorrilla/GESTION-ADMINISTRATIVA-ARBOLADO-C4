@@ -82,7 +82,7 @@ function saveTools(token, tools, hiddenBuiltins) {
   } finally {
     lock.releaseLock();
   }
-  return { ok: true, tools: clean };
+  return { ok: true, tools: clean, hiddenBuiltins: hidden };
 }
 
 function changeAdminPassword(token, currentPassword, newPassword) {

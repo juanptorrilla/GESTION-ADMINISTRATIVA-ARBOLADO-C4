@@ -46,7 +46,7 @@ function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function render(){
  const root=document.getElementById('tools');root.replaceChildren();
  const accounts=['urbanisticacomuna4@gmail.com','EXTRACCIONESC4@gmail.com'];
- const types=['Planilla de cálculo','Carpeta de Drive','Documento','Formulario','Aplicación web','Otro'];
+ const types=['Enlace','Planilla de cálculo','Carpeta de Drive','Documento','Formulario','Aplicación web','Otro'];
  tools.forEach((t,i)=>{
   const known=accounts.includes(t.account);
   const isOther=!!t.account&&!known&&t.account!=='Sin especificar';

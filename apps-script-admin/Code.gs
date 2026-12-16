@@ -133,7 +133,7 @@ function constantTimeEquals_(a, b) {
 }
 
 const BUILTIN_MENU_IDS = [
-  'relevamiento','suaci','suaci-sheet','suaci-map',
+  'relevamiento','suaci','suaci-sheet','suaci-map','buscador-actas',
   'extracciones','extracciones-sheet','extracciones-book',
   'puntuales','puntuales-sheet','puntuales-map',
   'presupuestos','agenda','tablero','base-general'
@@ -154,14 +154,19 @@ function sanitizeTools_(tools) {
     const description = String(t && t.description || '').trim().slice(0, 140);
     const icon = String(t && t.icon || '🔗').trim().slice(0, 8);
     const url = String(t && t.url || '').trim();
+    const account = String(t && t.account || 'Sin especificar').trim().slice(0, 120);
+    const resourceType = String(t && t.resourceType || 'Enlace').trim().slice(0, 40);
     if (!title) throw new Error('Cada herramienta necesita un nombre.');
     if (!/^https:\/\//i.test(url)) throw new Error('Solo se permiten direcciones HTTPS.');
     const parsed = url.match(/^https:\/\/([^/?#]+)(?:[/?#]|$)/i);
     if (!parsed || /^(localhost|127\.0\.0\.1)(:|$)/i.test(parsed[1])) throw new Error('Dirección web no válida.');
+    if (!account) throw new Error('Seleccioná la cuenta propietaria de cada recurso.');
+    if (account !== 'Sin especificar' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(account)) throw new Error('La cuenta debe ser una dirección de correo válida.');
+    if (!resourceType) throw new Error('Seleccioná el tipo de recurso.');
     const key = title.toLocaleLowerCase();
     if (seen[key]) throw new Error('Hay dos herramientas con el mismo nombre.');
     seen[key] = true;
-    return { title: title, description: description, icon: icon || '🔗', url: url };
+    return { title: title, description: description, icon: icon || '🔗', url: url, account: account, resourceType: resourceType };
   });
 }
 

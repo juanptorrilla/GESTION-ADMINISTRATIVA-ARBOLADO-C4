@@ -143,4 +143,4 @@ if "setDownloadListener" not in text:
 """
     if "super.onCreate(savedInstanceState);" not in text:
         raise SystemExit("No se encontró super.onCreate para configurar las descargas.")
-    text = text.replace("super.onCreate(savedInstanceState);", "super.onCreate(savedInstanceState);\\n" + download_listener, 1)
+    text = text.replace("super.onCreate(savedInstanceState);", "super.onCreate(savedInstanceState);" + chr(10) + download_listener, 1)

@@ -11,7 +11,8 @@
     "@capacitor/core": "^7.4.3",
     "@capacitor/share": "^7.0.2",
     "@capacitor/filesystem": "^7.1.4",
-    "pdf-lib": "1.17.1"
+    "pdf-lib": "1.17.1",
+    "@capacitor/browser": "^7.0.2"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.4.3",

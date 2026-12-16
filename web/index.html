@@ -634,7 +634,7 @@ $("reset").onclick=()=>{if(!confirm("¿Borrar los datos del relevamiento actual?
 </style>
 
 <div id="budgetApp" hidden><div id="budgetAppBar"><button id="closeBudget" type="button">← VOLVER</button><span>CONTROL PRESUPUESTARIO · COMUNA 4</span></div><iframe id="budgetFrame" title="Control Presupuestario Comuna 4" src="presupuestos/index.html"></iframe></div>
-<div id="actasApp" hidden><div id="actasAppBar"><button id="closeActas" type="button">← VOLVER</button><span>BUSCADOR DE ACTAS · COMUNA 4</span></div><iframe id="actasFrame" title="Buscador de Actas Comuna 4" src="https://juanptorrilla.github.io/buscador-actas-comuna4/"></iframe></div>
+<div id="actasApp" hidden><div id="actasAppBar"><button id="closeActas" type="button">← VOLVER</button><span>BUSCADOR DE ACTAS · COMUNA 4</span></div><iframe id="actasFrame" title="Buscador de Actas Comuna 4" src="https://script.google.com/macros/s/AKfycbxH6Kka83WNtbhOnGxwgMjQix1qgAcKNSVXt3HVC5s6nHc7jV1OubZXtg9xl62ylfkr/exec"></iframe></div>
 <script id="admin-shell-script">
 (function(){
  const home=document.getElementById('adminHome'), sub=document.getElementById('adminSubmenu'), legacy=document.getElementById('legacyApp'), budgetApp=document.getElementById('budgetApp'), actasApp=document.getElementById('actasApp');
@@ -670,6 +670,7 @@ $("reset").onclick=()=>{if(!confirm("¿Borrar los datos del relevamiento actual?
      remoteTools.replaceChildren();
      tools.forEach(tool=>{
        if(!tool||!tool.title||!tool.url)return;
+       if(String(tool.title).trim().toUpperCase()==='BUSCADOR DE ACTAS')return;
        const button=document.createElement('button');
        button.type='button';button.className='admin-tile';button.dataset.url=tool.url;
        const symbol=document.createElement('span');symbol.className='admin-symbol';symbol.textContent=tool.icon||'🔗';

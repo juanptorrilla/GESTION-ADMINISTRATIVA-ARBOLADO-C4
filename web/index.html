@@ -675,7 +675,7 @@ $("reset").onclick=()=>{if(!confirm("¿Borrar los datos del relevamiento actual?
        button.type='button';button.className='admin-tile';button.dataset.url=tool.url;
        const symbol=document.createElement('span');symbol.className='admin-symbol';symbol.textContent=tool.icon||'🔗';
        const title=document.createElement('strong');title.textContent=tool.title;
-       const description=document.createElement('small');description.textContent=tool.description||'Abrir herramienta en línea';
+       const description=document.createElement('small');description.textContent=(tool.description||'Abrir herramienta en línea')+' · '+(tool.resourceType||'Enlace')+' · Cuenta: '+(tool.account||'Sin especificar');
        button.append(symbol,title,description);remoteTools.appendChild(button);
      });
    }catch(error){console.warn('No se pudo actualizar el menú de herramientas en línea:',error);}

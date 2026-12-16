@@ -694,7 +694,7 @@ $("reset").onclick=()=>{if(!confirm("¿Borrar los datos del relevamiento actual?
   const w=window.open(url,'_blank','noopener');
   if(!w)window.location.href=url;
  }
- function showHome(){legacy.hidden=true;sub.hidden=true;budgetApp.hidden=true;actasApp.hidden=true;toolsAdminApp.hidden=true;home.hidden=false;window.scrollTo(0,0);}
+ function showHome(){legacy.hidden=true;sub.hidden=true;budgetApp.hidden=true;actasApp.hidden=true;toolsAdminApp.hidden=true;home.hidden=false;window.scrollTo(0,0);loadRemoteTools();}
  function showBudget(){home.hidden=true;sub.hidden=true;legacy.hidden=true;actasApp.hidden=true;toolsAdminApp.hidden=true;budgetApp.hidden=false;window.scrollTo(0,0);}
  function showActas(){home.hidden=true;sub.hidden=true;legacy.hidden=true;budgetApp.hidden=true;toolsAdminApp.hidden=true;actasApp.hidden=false;window.scrollTo(0,0);}
  function showToolsAdmin(){home.hidden=true;sub.hidden=true;legacy.hidden=true;budgetApp.hidden=true;actasApp.hidden=true;toolsAdminApp.hidden=false;window.scrollTo(0,0);}

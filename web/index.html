@@ -57,7 +57,7 @@ button.secondary{background:#e8efea;color:#244c39}
     <button class="admin-tile" data-menu-id="base-general" data-url="https://docs.google.com/spreadsheets/d/1DxbjbjFwOvhhBYI6i7_CjlrepAOxU7cSvr2BCMn_s_w/edit?gid=0#gid=0"><span class="admin-symbol">🗂️</span><strong>BASE GENERAL</strong><small>Base de reclamos Comuna 4</small></button>
   </div>
   <h2 class="admin-online-title">HERRAMIENTAS EN LÍNEA</h2>
-  <button class="admin-tile" type="button" data-url="https://script.google.com/macros/u/1/s/AKfycbz81VpL6OObKXzvZMQEi8ETMVzwpr7LPb6MDt1Ni55Uz2jJ871s9h-Urp_2cgoQZ_MaXw/exec"><span class="admin-symbol">⚙️</span><strong>ADMINISTRAR HERRAMIENTAS</strong><small>Agregar, editar o quitar herramientas en línea</small></button>
+  <button class="admin-tile" type="button" data-url="https://script.google.com/macros/s/AKfycbz81VpL6OObKXzvZMQEi8ETMVzwpr7LPb6MDt1Ni55Uz2jJ871s9h-Urp_2cgoQZ_MaXw/exec"><span class="admin-symbol">⚙️</span><strong>ADMINISTRAR HERRAMIENTAS</strong><small>Agregar, editar o quitar herramientas en línea</small></button>
   <div id="remoteTools" class="admin-grid" aria-label="Herramientas en línea"></div>
   <p class="admin-foot">Aplicación de uso interno · Comuna 4</p>
   <section class="about-card" aria-label="Acerca de Gestión Administrativa">
@@ -683,7 +683,7 @@ $("reset").onclick=()=>{if(!confirm("¿Borrar los datos del relevamiento actual?
  loadRemoteTools();
  const titles={"suaci":{"title":"RECLAMOS SUACI SLA","items":[["RECLAMOS SUACI SLA FINAL","Planilla de seguimiento","https://docs.google.com/spreadsheets/d/1l_58opct0coaz2suIsez7UDtB5Wa1RiF/edit?gid=1419998981#gid=1419998981","suaci-sheet"],["RECLAMOS DE ARBOLADO SLA – COMUNA 4","Mapa de reclamos","https://www.google.com/maps/d/u/0/edit?mid=1wLoSNw2BNXMS1v6toUvLYRZ1ZFeFEoc&ll=-34.6346660181939%2C-58.40805320308325&z=15","suaci-map"]]},"extracciones":{"title":"EXTRACCIONES","items":[["EXTRACCIONES SLA","Planilla de seguimiento","https://docs.google.com/spreadsheets/d/1qXcMluBqKpDHCEdtOF73pQA1oYPTR9q3hyvo7usxndM/edit?gid=0#gid=0","extracciones-sheet"],["LIBRO DE ACTAS – EXTRACCIONES","Registro de actas","https://docs.google.com/spreadsheets/d/1QfUU7ybYMtGfczeKFf40-Aw_Lx-g-8Y3/edit?gid=2062942676#gid=2062942676","extracciones-book"]]},"puntuales":{"title":"PUNTUALES","items":[["RECLAMOS PUNTUALES","Planilla de reclamos","https://docs.google.com/spreadsheets/d/1250kU7H2mcBl7bAFA5tGrV905PUCVzf5/edit?gid=1275100084#gid=0","puntuales-sheet"],["EN STOCK PUNTUALES (NUEVO)","Mapa de reclamos puntuales","https://www.google.com/maps/d/u/0/edit?mid=1vtdPisM-CH0pnea9dyMV8RGh6DzAM8A&ll=-34.640233896365565%2C-58.43152143771538&z=18","puntuales-map"]]}};
  async function openExternal(url){
-  const adminUrl='https://script.google.com/macros/u/1/s/AKfycbz81VpL6OObKXzvZMQEi8ETMVzwpr7LPb6MDt1Ni55Uz2jJ871s9h-Urp_2cgoQZ_MaXw/exec';
+  const adminUrl='https://script.google.com/macros/s/AKfycbz81VpL6OObKXzvZMQEi8ETMVzwpr7LPb6MDt1Ni55Uz2jJ871s9h-Urp_2cgoQZ_MaXw/exec';
   if(url===adminUrl && window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()){
    try{
     const browser=window.Capacitor.Plugins&&window.Capacitor.Plugins.Browser;

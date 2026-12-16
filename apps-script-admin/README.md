@@ -24,6 +24,12 @@ La URL de implementación debe incorporarse en el menú de Gestión Administrati
 
 La integración final requiere esa URL real. No pegar una URL de prueba ni publicar una URL inventada. Después de conectar el endpoint, no se necesita una nueva APK para cambiar la lista de herramientas web.
 
+## Cuentas y recursos
+
+Cada acceso agregado guarda el correo de la cuenta propietaria y el tipo de recurso (planilla, carpeta, documento, formulario, aplicación web u otro). Esa selección sirve para identificar y ordenar los accesos; **no cambia la sesión de Google ni concede permisos automáticamente**. Google exige que la sesión que abre el enlace tenga acceso al archivo. Para usar recursos de otra cuenta sin cambiar la sesión del navegador, hace falta una integración de servidor autorizada para esa cuenta, que es un desarrollo separado.
+
+Para actualizar el administrador ya desplegado, reemplazá el contenido de `Code.gs` y `Admin.html` con las versiones actuales de este repositorio y publicá una nueva versión de la misma implementación web, conservando la URL `/exec`. No ejecutes `configurarClaveInicial` si la contraseña ya está configurada: se conserva en las Propiedades del script.
+
 ## Seguridad y límites
 
 - La contraseña nunca se envía a GitHub ni se guarda en texto plano.

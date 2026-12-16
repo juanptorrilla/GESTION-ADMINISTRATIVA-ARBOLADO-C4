@@ -109,3 +109,38 @@ html_file.write_text(html_text, encoding="utf-8")
 print("Botones de volver y navegación al menú principal configurados.")
 
 print(f"Plugins nativos instalados y registrados en {main}")
+
+# Captura las descargas HTTP iniciadas dentro del Buscador de Actas y las guarda en Descargas.
+if "setDownloadListener" not in text:
+    download_listener = """
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            getBridge().getWebView().setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {
+                String fileName = android.webkit.URLUtil.guessFileName(url, contentDisposition, mimeType);
+                String lowerName = fileName.toLowerCase(java.util.Locale.ROOT);
+                boolean isActaFile = lowerName.endsWith(".pdf") || lowerName.endsWith(".xlsx") || lowerName.endsWith(".xls");
+                if (!isActaFile) return;
+                try {
+                    android.app.DownloadManager.Request request = new android.app.DownloadManager.Request(android.net.Uri.parse(url));
+                    request.setTitle(fileName);
+                    request.setDescription("Archivo generado por el Buscador de Actas");
+                    if (mimeType != null && !mimeType.isEmpty()) request.setMimeType(mimeType);
+                    request.setNotificationVisibility(android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                    request.setDestinationInExternalPublicDir(android.os.Environment.DIRECTORY_DOWNLOADS, fileName);
+                    request.setAllowedOverMetered(true);
+                    request.setAllowedOverRoaming(true);
+                    String cookie = android.webkit.CookieManager.getInstance().getCookie(url);
+                    if (cookie != null) request.addRequestHeader("Cookie", cookie);
+                    if (userAgent != null) request.addRequestHeader("User-Agent", userAgent);
+                    android.app.DownloadManager manager = (android.app.DownloadManager) getSystemService(android.content.Context.DOWNLOAD_SERVICE);
+                    if (manager == null) throw new IllegalStateException("No está disponible el administrador de descargas.");
+                    manager.enqueue(request);
+                    android.widget.Toast.makeText(this, "Guardando " + fileName + " en Descargas", android.widget.Toast.LENGTH_LONG).show();
+                } catch (Exception error) {
+                    android.widget.Toast.makeText(this, "No se pudo iniciar la descarga: " + error.getMessage(), android.widget.Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+"""
+    if "super.onCreate(savedInstanceState);" not in text:
+        raise SystemExit("No se encontró super.onCreate para configurar las descargas.")
+    text = text.replace("super.onCreate(savedInstanceState);", "super.onCreate(savedInstanceState);\\n" + download_listener, 1)

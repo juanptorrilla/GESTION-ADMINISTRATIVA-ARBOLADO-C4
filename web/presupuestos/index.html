@@ -138,8 +138,7 @@ const INITIAL_CATALOG = [{"renglon":175,"prestacion":"Poda por corredores","codi
 const PARTIDAS_A=["Cortes de raíces","Extracciones","Plantaciones","Veredas","Mantenimiento","Aperturas","Podas","Puntuales"];
 const money=n=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS'}).format(Number(n)||0);
 const today=()=>new Date().toISOString().slice(0,10);
-const CLEAN_START_FLAG="c4_clean_start_20261208_v3";
-if(!localStorage.getItem(CLEAN_START_FLAG)){["c4_budgets","c4_executions","c4_movements","c4_annual"].forEach(k=>localStorage.removeItem(k));localStorage.setItem(CLEAN_START_FLAG,"1");}
+// Se preservan los datos locales existentes: no borrar presupuestos, ejecuciones, movimientos ni partidas al iniciar.
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem("c4_"+k))??d}catch(e){return d}};
 const save=(k,v)=>localStorage.setItem("c4_"+k,JSON.stringify(v));
 let catalog=load("catalog",INITIAL_CATALOG);

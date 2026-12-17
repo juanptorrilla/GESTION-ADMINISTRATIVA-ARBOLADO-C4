@@ -37,6 +37,60 @@ public class DownloadsPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void saveFile(PluginCall call) {
+        String data = call.getString("data");
+        String fileName = call.getString("fileName");
+        String mimeType = call.getString("mimeType");
+        if (fileName == null || fileName.trim().isEmpty()) {
+            call.reject("No se indicó el nombre del archivo.");
+            return;
+        }
+        if (data == null || data.isEmpty()) {
+            call.reject("No se recibieron los datos del archivo.");
+            return;
+        }
+        if (mimeType == null || mimeType.isEmpty()) mimeType = "application/octet-stream";
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            call.reject("El guardado directo en Descargas requiere Android 10 o superior.");
+            return;
+        }
+
+        Uri uri = null;
+        try {
+            byte[] bytes = Base64.decode(data, Base64.DEFAULT);
+            String safeName = fileName.replaceAll("[\\\\/:*?\\"<>|]", "_");
+            ContentValues values = new ContentValues();
+            values.put(MediaStore.Downloads.DISPLAY_NAME, safeName);
+            values.put(MediaStore.Downloads.MIME_TYPE, mimeType);
+            values.put(MediaStore.Downloads.RELATIVE_PATH,
+                Environment.DIRECTORY_DOWNLOADS + "/Comuna 4 - Actas");
+            values.put(MediaStore.Downloads.IS_PENDING, 1);
+
+            uri = getContext().getContentResolver().insert(
+                MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+            if (uri == null) throw new Exception("Android no pudo crear el archivo en Descargas.");
+
+            try (OutputStream output = getContext().getContentResolver().openOutputStream(uri)) {
+                if (output == null) throw new Exception("No se pudo abrir el archivo de destino.");
+                output.write(bytes);
+                output.flush();
+            }
+            ContentValues published = new ContentValues();
+            published.put(MediaStore.Downloads.IS_PENDING, 0);
+            getContext().getContentResolver().update(uri, published, null, null);
+
+            JSObject result = new JSObject();
+            result.put("uri", uri.toString());
+            result.put("fileName", safeName);
+            result.put("folder", "Descargas/Comuna 4 - Actas");
+            call.resolve(result);
+        } catch (Exception error) {
+            if (uri != null) getContext().getContentResolver().delete(uri, null, null);
+            call.reject("No se pudo guardar el archivo en Descargas: " + error.getMessage(), error);
+        }
+    }
+
+    @PluginMethod
     public void savePdf(PluginCall call) {
         String data = call.getString("data");
         String fileName = call.getString("fileName");

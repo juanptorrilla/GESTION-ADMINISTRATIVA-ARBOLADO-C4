@@ -58,7 +58,7 @@ public class DownloadsPlugin extends Plugin {
         Uri uri = null;
         try {
             byte[] bytes = Base64.decode(data, Base64.DEFAULT);
-            String safeName = fileName.replaceAll("[\\\\/:*?\\"<>|]", "_");
+            String safeName = fileName.replaceAll("[^A-Za-z0-9._ ()-]", "_");
             ContentValues values = new ContentValues();
             values.put(MediaStore.Downloads.DISPLAY_NAME, safeName);
             values.put(MediaStore.Downloads.MIME_TYPE, mimeType);

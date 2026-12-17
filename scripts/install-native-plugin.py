@@ -117,7 +117,7 @@ if "setDownloadListener" not in text:
             getBridge().getWebView().setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {
                 String fileName = android.webkit.URLUtil.guessFileName(url, contentDisposition, mimeType);
                 String lowerName = fileName.toLowerCase(java.util.Locale.ROOT);
-                boolean isActaFile = lowerName.endsWith(".pdf") || lowerName.endsWith(".xlsx") || lowerName.endsWith(".xls");
+                boolean isActaFile = lowerName.endsWith(".pdf") || lowerName.endsWith(".xlsx") || lowerName.endsWith(".xls") || lowerName.endsWith(".txt");
                 if (!isActaFile) return;
                 try {
                     android.app.DownloadManager.Request request = new android.app.DownloadManager.Request(android.net.Uri.parse(url));
@@ -144,3 +144,4 @@ if "setDownloadListener" not in text:
     if "super.onCreate(savedInstanceState);" not in text:
         raise SystemExit("No se encontró super.onCreate para configurar las descargas.")
     text = text.replace("super.onCreate(savedInstanceState);", "super.onCreate(savedInstanceState);" + chr(10) + download_listener, 1)
+    main.write_text(text, encoding="utf-8")

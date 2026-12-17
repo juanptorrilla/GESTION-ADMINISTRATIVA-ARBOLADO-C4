@@ -708,5 +708,30 @@ $("reset").onclick=()=>{if(!confirm("¿Borrar los datos del relevamiento actual?
  document.getElementById('backToAdminMenu').addEventListener('click',showHome);
  showHome();
 })();
+
+ // Recepción segura de archivos generados por el Buscador de Actas (iframe).
+ window.addEventListener('message', async function(event) {
+   const frame = document.getElementById('actasFrame');
+   if (!frame || event.source !== frame.contentWindow) return;
+   const msg = event.data;
+   if (!msg || msg.type !== 'C4_ACTAS_SAVE_FILE') return;
+   if (!/^[A-Za-z0-9 _().-]+\\.(xlsx|pdf)$/.test(String(msg.fileName || ''))) return;
+   const allowed = {
+     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': '.xlsx',
+     'application/pdf': '.pdf'
+   };
+   const mime = String(msg.mimeType || '');
+   if (!allowed[mime] || !String(msg.fileName).toLowerCase().endsWith(allowed[mime])) return;
+   if (typeof msg.dataBase64 !== 'string' || !msg.dataBase64 || msg.dataBase64.length > 100000000) return;
+   try {
+     const downloads = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Downloads;
+     if (!downloads || !downloads.saveFile) throw new Error('No está disponible el guardado nativo. Actualizá la aplicación.');
+     const result = await downloads.saveFile({fileName: msg.fileName, mimeType: mime, data: msg.dataBase64});
+     if (frame.contentWindow) frame.contentWindow.postMessage({type:'C4_ACTAS_SAVE_RESULT',fileName:msg.fileName,ok:true,folder:result.folder}, '*');
+   } catch (error) {
+     if (frame.contentWindow) frame.contentWindow.postMessage({type:'C4_ACTAS_SAVE_RESULT',fileName:msg.fileName,ok:false,error:String(error && error.message || error)}, '*');
+   }
+ });
+
 </script>
 </body></html>

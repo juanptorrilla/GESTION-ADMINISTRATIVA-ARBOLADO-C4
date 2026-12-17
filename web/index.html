@@ -727,9 +727,9 @@ $("reset").onclick=()=>{if(!confirm("¿Borrar los datos del relevamiento actual?
      const downloads = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Downloads;
      if (!downloads || !downloads.saveFile) throw new Error('No está disponible el guardado nativo. Actualizá la aplicación.');
      const result = await downloads.saveFile({fileName: msg.fileName, mimeType: mime, data: msg.dataBase64});
-     if (frame.contentWindow) frame.contentWindow.postMessage({type:'C4_ACTAS_SAVE_RESULT',fileName:msg.fileName,ok:true,folder:result.folder}, '*');
+     if (frame.contentWindow) frame.contentWindow.postMessage({type:'C4_ACTAS_SAVE_RESULT',fileName:msg.fileName,requestId:msg.requestId,ok:true,folder:result.folder}, '*');
    } catch (error) {
-     if (frame.contentWindow) frame.contentWindow.postMessage({type:'C4_ACTAS_SAVE_RESULT',fileName:msg.fileName,ok:false,error:String(error && error.message || error)}, '*');
+     if (frame.contentWindow) frame.contentWindow.postMessage({type:'C4_ACTAS_SAVE_RESULT',fileName:msg.fileName,requestId:msg.requestId,ok:false,error:String(error && error.message || error)}, '*');
    }
  });
 

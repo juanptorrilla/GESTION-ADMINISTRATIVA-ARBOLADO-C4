@@ -726,9 +726,25 @@ $("reset").onclick=()=>{if(!confirm("¿Borrar los datos del relevamiento actual?
    if (typeof msg.dataBase64 !== 'string' || !msg.dataBase64 || msg.dataBase64.length > 100000000) return;
    try {
      const downloads = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Downloads;
-     if (!downloads || !downloads.saveFile) throw new Error('No está disponible el guardado nativo. Actualizá la aplicación.');
-     const result = await downloads.saveFile({fileName: msg.fileName, mimeType: mime, data: msg.dataBase64});
-     if (frame.contentWindow) frame.contentWindow.postMessage({type:'C4_ACTAS_SAVE_RESULT',fileName:msg.fileName,requestId:msg.requestId,ok:true,folder:result.folder}, '*');
+     if (downloads && downloads.saveFile && window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
+       const result = await downloads.saveFile({fileName: msg.fileName, mimeType: mime, data: msg.dataBase64});
+       if (frame.contentWindow) frame.contentWindow.postMessage({type:'C4_ACTAS_SAVE_RESULT',fileName:msg.fileName,requestId:msg.requestId,ok:true,folder:result.folder}, '*');
+       return;
+     }
+     const binary = atob(msg.dataBase64);
+     const bytes = new Uint8Array(binary.length);
+     for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+     const blob = new Blob([bytes], {type: mime});
+     const url = URL.createObjectURL(blob);
+     const link = document.createElement('a');
+     link.href = url;
+     link.download = msg.fileName;
+     link.style.display = 'none';
+     document.body.appendChild(link);
+     link.click();
+     link.remove();
+     setTimeout(() => URL.revokeObjectURL(url), 60000);
+     if (frame.contentWindow) frame.contentWindow.postMessage({type:'C4_ACTAS_SAVE_RESULT',fileName:msg.fileName,requestId:msg.requestId,ok:true,folder:'Descargas del navegador'}, '*');
    } catch (error) {
      if (frame.contentWindow) frame.contentWindow.postMessage({type:'C4_ACTAS_SAVE_RESULT',fileName:msg.fileName,requestId:msg.requestId,ok:false,error:String(error && error.message || error)}, '*');
    }
